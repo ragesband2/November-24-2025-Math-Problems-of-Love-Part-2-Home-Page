@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Problems of Love Part 2 - Interactive Advice Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #e91e63;
+            --secondary: #9c27b0;
+            --accent: #3f51b5;
+            --dark: #212121;
+            --light: #f5f5f5;
+            --text: #333;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --danger: #f44336;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8f8f8;
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://picsum.photos/seed/lovebackground/1200/300.jpg') center/cover;
+            opacity: 0.2;
+            z-index: -1;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .nav-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            backdrop-filter: blur(5px);
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .question-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+
+        .question {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .question i {
+            font-size: 1.5rem;
+        }
+
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .choice {
+            background: #f8f8f8;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .choice::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 100%;
+            background: linear-gradient(90deg, rgba(233,30,99,0.1), rgba(156,39,176,0.1));
+            transition: width 0.3s ease;
+        }
+
+        .choice:hover::before {
+            width: 100%;
+        }
+
+        .choice:hover {
+            border-color: var(--primary);
+            transform: translateX(5px);
+        }
+
+        .choice-text {
+            position: relative;
+            z-index: 1;
+        }
+
+        .choice-letter {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            margin-right: 10px;
+            font-weight: 600;
+        }
+
+        .voice-btn {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .voice-btn:hover {
+            background: var(--secondary);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .voice-btn.speaking {
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(233,30,99,0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(233,30,99,0); }
+            100% { box-shadow: 0 0 0 0 rgba(233,30,99,0); }
+        }
+
+        .template-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .template-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+
+        .template-header {
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .template-header::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(0,0,0,0.7));
+        }
+
+        .template-title {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 600;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .template-content {
+            padding: 20px;
+        }
+
+        .template-description {
+            margin-bottom: 15px;
+        }
+
+        .template-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .template-btn:hover {
+            background: var(--secondary);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .floating-action {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--primary);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .floating-action:hover {
+            transform: scale(1.1);
+            background: var(--secondary);
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transform: translateX(120%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification i {
+            font-size: 1.5rem;
+            color: var(--success);
+        }
+
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            transition: opacity 0.5s ease;
+        }
+
+        .loader.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loader-circle {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .glow-effect {
+            transition: filter 2s ease;
+        }
+
+        .glow-effect:hover {
+            filter: brightness(1.2) saturate(1.5);
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+            
+            .question-card {
+                padding: 20px;
+            }
+            
+            .template-header {
+                height: 150px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="loader" id="loader">
+        <div class="loader-circle"></div>
+    </div>
+
+    <header>
+        <div class="container">
+            <h1>Math Problems of Love Part 2</h1>
+            <p class="subtitle">Interactive Love Advice Platform with AI Voice</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="nav-container">
+            <button class="nav-btn active" data-section="questions">
+                <i class="fas fa-question-circle"></i> Love Questions
+            </button>
+            <button class="nav-btn" data-section="templates">
+                <i class="fas fa-palette"></i> Website Templates
+            </button>
+            <button class="nav-btn" data-section="about">
+                <i class="fas fa-info-circle"></i> About
+            </button>
+        </div>
+
+        <section id="questions" class="content-section active">
+            <div class="question-card">
+                <div class="question">
+                    <i class="fas fa-heart-broken"></i>
+                    Kapag ang mga exes ko nangalahati at kinasal sa mga ka-third parties. ~ red flag
+                </div>
+                <div class="choices">
+                    <div class="choice">
+                        <span class="choice-letter">a</span>
+                        <span class="choice-text">Nangalunya silang lahat umayaw at ginawa nila tayong tanga.</span>
+                        <button class="voice-btn" data-text="Nangalunya silang lahat umayaw at ginawa nila tayong tanga.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    <div class="choice">
+                        <span class="choice-letter">b</span>
+                        <span class="choice-text">Mangangabit na tayo sa isla para hindi na tayo gagawing tanga.</span>
+                        <button class="voice-btn" data-text="Mangangabit na tayo sa isla para hindi na tayo gagawing tanga.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    <div class="choice">
+                        <span class="choice-letter">b</span>
+                        <span class="choice-text">Matuto mangalahati at mangalunya para kapag closed relationship sila. Tanga sila hindi ko na sila mahal. Mahal ko ang mga kabit ko.</span>
+                        <button class="voice-btn" data-text="Matuto mangalahati at mangalunya para kapag closed relationship sila. Tanga sila hindi ko na sila mahal. Mahal ko ang mga kabit ko.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Kung babalik si ex kahit may iba na sya tapos may rebuttal hindi mo alam ang sagot. ~ red flag
+                </div>
+                <div class="choices">
+                    <div class="choice">
+                        <span class="choice-letter">a</span>
+                        <span class="choice-text">Ayusin nya buhay nya delikado kasi may sabit at may lamat na.</span>
+                        <button class="voice-btn" data-text="Ayusin nya buhay nya delikado kasi may sabit at may lamat na.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    <div class="choice">
+                        <span class="choice-letter">b</span>
+                        <span class="choice-text">Wag ko na ayusin hayaan ko nalang siya na gawin nyakong tanga may iba pa naman diyan e.</span>
+                        <button class="voice-btn" data-text="Wag ko na ayusin hayaan ko nalang siya na gawin nyakong tanga may iba pa naman diyan e.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    <div class="choice">
+                        <span class="choice-letter">b</span>
+                        <span class="choice-text">Wag na balikan ang nakaraan. Kapag siya ay nakipagbreak. Tanggapin nya ang katangahan at damihin natin mga jowa natin.</span>
+                        <button class="voice-btn" data-text="Wag na balikan ang nakaraan. Kapag siya ay nakipagbreak. Tanggapin nya ang katangahan at damihin natin mga jowa natin.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question">
+                    <i class="fas fa-heart"></i>
+                    Kung si ex na nagmove on at nang-iwan pero mahal ka pa ng ex mo kahit may third party na sya ano gagawin mo. ~ red flag
+                </div>
+                <div class="choices">
+                    <div class="choice">
+                        <span class="choice-letter">a</span>
+                        <span class="choice-text">Payag balikan kahit may iba na sya.</span>
+                        <button class="voice-btn" data-text="Payag balikan kahit may iba na sya.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    <div class="choice">
+                        <span class="choice-letter">b</span>
+                        <span class="choice-text">Wag balikan kasi past is past.</span>
+                        <button class="voice-btn" data-text="Wag balikan kasi past is past.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    <div class="choice">
+                        <span class="choice-letter">b</span>
+                        <span class="choice-text">Tanggapin na tapos na ang katotohanan kung mag-away sila ng ex ko na may third party. Sya magselos. Saktan natin puso nya marami na mga jowas ko.</span>
+                        <button class="voice-btn" data-text="Tanggapin na tapos na ang katotohanan kung mag-away sila ng ex ko na may third party. Sya magselos. Saktan natin puso nya marami na mga jowas ko.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question">
+                    <i class="fas fa-users"></i>
+                    Kung papayagan ka para makipagdate ano gusto mo online close relationship, F2F, or online open relationship. ~ red flag
+                </div>
+                <div class="choices">
+                    <div class="choice">
+                        <span class="choice-letter">a</span>
+                        <span class="choice-text">Reject online close relationship pati F2F kasi kapag nambabae tayo kasi utak bisto 1 is to 1 lang pwede ang tawag sa atin tanga sila iniwan tayo at puso natin hindi makamove on sa isa lang walang iba.</span>
+                        <button class="voice-btn" data-text="Reject online close relationship pati F2F kasi kapag nambabae tayo kasi utak bisto 1 is to 1 lang pwede ang tawag sa atin tanga sila iniwan tayo at puso natin hindi makamove on sa isa lang walang iba.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    <div class="choice">
+                        <span class="choice-letter">b</span>
+                        <span class="choice-text">Mahal ko sila walang rejection sa online open relationship lahat safe walang sabit para pag bumalik ang lahat ng mga exes na close relationships na may sabit tanga sila hindi ko sila mahal.</span>
+                        <button class="voice-btn" data-text="Mahal ko sila walang rejection sa online open relationship lahat safe walang sabit para pag bumalik ang lahat ng mga exes na close relationships na may sabit tanga sila hindi ko sila mahal.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    <div class="choice">
+                        <span class="choice-letter">b</span>
+                        <span class="choice-text">Wala kang magagawa sa desisyon ng isang babae o higit pa ang pagsisisi laging nasa huli. Kapag open silang lahat. Ang mga kaibigan mo jowain mo sila open relationship online. Kasi kapag silang close ginawa tayong tanga mambabae tayo habambuhay para pagsisihin nya bandang huli yung mga kasalanan na ginawa nila sa atin noon.</span>
+                        <button class="voice-btn" data-text="Wala kang magagawa sa desisyon ng isang babae o higit pa ang pagsisisi laging nasa huli. Kapag open silang lahat. Ang mga kaibigan mo jowain mo sila open relationship online. Kasi kapag silang close ginawa tayong tanga mambabae tayo habambuhay para pagsisihin nya bandang huli yung mga kasalanan na ginawa nila sa atin noon.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question">
+                    <i class="fas fa-calendar-alt"></i>
+                    Kapag nangyari ang break up sa una at last relationship mo anong gagamitin mong rule yung close relationship ba na bagong taon bagong ex hirap makamove on kasi may iba na or 3 month rule 3 months palitan na sya agad para mabilis ang paghilom ng utak at puso mo. ~ red flag
+                </div>
+                <div class="choices">
+                    <div class="choice">
+                        <span class="choice-letter">a</span>
+                        <span class="choice-text">Hirap move on 365 days 1 year 365 na exes ko.</span>
+                        <button class="voice-btn" data-text="Hirap move on 365 days 1 year 365 na exes ko.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    <div class="choice">
+                        <span class="choice-letter">b</span>
+                        <span class="choice-text">Harang sya 3 month rule para 90 days ay 90 na mga jowas ko up to 100 jowas agad iwan si ex focus sa kanila.</span>
+                        <button class="voice-btn" data-text="Harang sya 3 month rule para 90 days ay 90 na mga jowas ko up to 100 jowas agad iwan si ex focus sa kanila.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    <div class="choice">
+                        <span class="choice-letter">b</span>
+                        <span class="choice-text">Isugal mo na puso mo online open relationship para kapag nakamove on ka 3 months makakahanap ka ng maraming jowas mahalin lang natin ang sakit nagsawa, napagod saka lang sya pwede palitan para kapag nagselos si ex hindi ko sya mahal marami nakong jowas.</span>
+                        <button class="voice-btn" data-text="Isugal mo na puso mo online open relationship para kapag nakamove on ka 3 months makakahanap ka ng maraming jowas mahalin lang natin ang sakit nagsawa, napagod saka lang sya pwede palitan para kapag nagselos si ex hindi ko sya mahal marami nakong jowas.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question">
+                    <i class="fas fa-user-friends"></i>
+                    Pag kinausap mo yung mga ex crushes mong hindi na single kasi may third parties na sila ng dahil sa hindi open puro close relationship na sila lang wala ng iba. ~ red flag
+                </div>
+                <div class="choices">
+                    <div class="choice">
+                        <span class="choice-letter">a</span>
+                        <span class="choice-text">Hindi ako aalis pero hindi nila ako mahal baka sina third party mang-agaw sa ex natin.</span>
+                        <button class="voice-btn" data-text="Hindi ako aalis pero hindi nila ako mahal baka sina third party mang-agaw sa ex natin.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    <div class="choice">
+                        <span class="choice-letter">b</span>
+                        <span class="choice-text">Layuan, hanap bahala sila sa buhay nila.</span>
+                        <button class="voice-btn" data-text="Layuan, hanap bahala sila sa buhay nila.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    <div class="choice">
+                        <span class="choice-letter">b</span>
+                        <span class="choice-text">Palitan ko na yung mga yan kung nakakasira ang friendship at relationship jowain sila lahat para wala ng sabit pa.</span>
+                        <button class="voice-btn" data-text="Palitan ko na yung mga yan kung nakakasira ang friendship at relationship jowain sila lahat para wala ng sabit pa.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question">
+                    <i class="fas fa-hourglass-half"></i>
+                    Kung mahal mo sya kahit hindi sya nakamove on sayo hintayin mo ba 3 month rule or 1 year bago sila magbreak para mapunta si ex sayo. ~ red flag
+                </div>
+                <div class="choices">
+                    <div class="choice">
+                        <span class="choice-letter">a</span>
+                        <span class="choice-text">Hirap nun sila na kung rebound at forever na sila ikaw tanga at dehado.</span>
+                        <button class="voice-btn" data-text="Hirap nun sila na kung rebound at forever na sila ikaw tanga at dehado.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    <div class="choice">
+                        <span class="choice-letter">b</span>
+                        <span class="choice-text">Hanap nalang ng mas better sa mga exes.</span>
+                        <button class="voice-btn" data-text="Hanap nalang ng mas better sa mga exes.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    <div class="choice">
+                        <span class="choice-letter">b</span>
+                        <span class="choice-text">Kasi in short place hindi naman talaga naging kayo kaya move on at hanap na ng iba.</span>
+                        <button class="voice-btn" data-text="Kasi in short place hindi naman talaga naging kayo kaya move on at hanap na ng iba.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question">
+                    <i class="fas fa-heart-broken"></i>
+                    Kapag nabisto ka ng first love mo na nag-away bati at may ka-i-love youhan ka sa mga kabit mo at ayaw nya na sayo kasi nanlamig sya. ~ red flag
+                </div>
+                <div class="choices">
+                    <div class="choice">
+                        <span class="choice-letter">a</span>
+                        <span class="choice-text">Kung hindi sya nag cheat at hindi loyal cheat sya tanga ako may iba sya hindi ako nakamove on.</span>
+                        <button class="voice-btn" data-text="Kung hindi sya nag cheat at hindi loyal cheat sya tanga ako may iba sya hindi ako nakamove on.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    <div class="choice">
+                        <span class="choice-letter">b</span>
+                        <span class="choice-text">Cheat narin ako para pag-natauhan sya sa bisto at selos sya maghabol ako hindi ko na sya mahal.</span>
+                        <button class="voice-btn" data-text="Cheat narin ako para pag-natauhan sya sa bisto at selos sya maghabol ako hindi ko na sya mahal.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    <div class="choice">
+                        <span class="choice-letter">b</span>
+                        <span class="choice-text">Kung masaya ka sa mga bago iwan mo na si ex na umaayaw kapag hindi tayo mahal unfair sa bago hiwalayan ko na si ex.</span>
+                        <button class="voice-btn" data-text="Kung masaya ka sa mga bago iwan mo na si ex na umaayaw kapag hindi tayo mahal unfair sa bago hiwalayan ko na si ex.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question">
+                    <i class="fas fa-balance-scale"></i>
+                    Kapag sinabi nina third party nagselos sya mamili ka sa dalawa si ex pa ba or ako. ~ red flag
+                </div>
+                <div class="choices">
+                    <div class="choice">
+                        <span class="choice-letter">a</span>
+                        <span class="choice-text">Kapag si ex at si bago pa gusto ko sya makikipagbreak ako hindi tanga ako sila nakipagbreak e.</span>
+                        <button class="voice-btn" data-text="Kapag si ex at si bago pa gusto ko sya makikipagbreak ako hindi tanga ako sila nakipagbreak e.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    <div class="choice">
+                        <span class="choice-letter">b</span>
+                        <span class="choice-text">Kung hindi ko na mamahalin yung ex at bago ko gamit utak damihin ko mga kabit ko.</span>
+                        <button class="voice-btn" data-text="Kung hindi ko na mamahalin yung ex at bago ko gamit utak damihin ko mga kabit ko.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    <div class="choice">
+                        <span class="choice-letter">b</span>
+                        <span class="choice-text">Damihin ko na mga jowa ko kasi lahat ng mga sagot ko oo para walang pagsisisi sa huli.</span>
+                        <button class="voice-btn" data-text="Damihin ko na mga jowa ko kasi lahat ng mga sagot ko oo para walang pagsisisi sa huli.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question">
+                    <i class="fas fa-heart"></i>
+                    Kapag maraming nagkakagusto sayo kahit open or close relationship ano pipiliin mo. ~ red flag
+                </div>
+                <div class="choices">
+                    <div class="choice">
+                        <span class="choice-letter">a</span>
+                        <span class="choice-text">Close relationship pero dahil sa selos gagawin akong tanga ng mga adultery.</span>
+                        <button class="voice-btn" data-text="Close relationship pero dahil sa selos gagawin akong tanga ng mga adultery.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    <div class="choice">
+                        <span class="choice-letter">b</span>
+                        <span class="choice-text">Open relationship para fair sa lahat hindi sila magloloko maraming concubinage.</span>
+                        <button class="voice-btn" data-text="Open relationship para fair sa lahat hindi sila magloloko maraming concubinage.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    <div class="choice">
+                        <span class="choice-letter">b</span>
+                        <span class="choice-text">Lahat may consent para safe kasi kapag si ex vs bago damay-damay lahat focus sa marami wag isa para healthy hindi na toxic.</span>
+                        <button class="voice-btn" data-text="Lahat may consent para safe kasi kapag si ex vs bago damay-damay lahat focus sa marami wag isa para healthy hindi na toxic.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question">
+                    <i class="fas fa-user-friends"></i>
+                    Kapag may mahal syang iba kasi selosa sya open pa or close. ~ red flag
+                </div>
+                <div class="choices">
+                    <div class="choice">
+                        <span class="choice-letter">a</span>
+                        <span class="choice-text">Kung hindi ko sya ilelet go dadami tanga namin ni adultery kasi 1 is to 1 close relationship hindi move on.</span>
+                        <button class="voice-btn" data-text="Kung hindi ko sya ilelet go dadami tanga namin ni adultery kasi 1 is to 1 close relationship hindi move on.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    <div class="choice">
+                        <span class="choice-letter">b</span>
+                        <span class="choice-text">Move on nalang dadamihin ko mga kabit kong concubinage para kapag si ex nagselos sya tanga hindi si kabit.</span>
+                        <button class="voice-btn" data-text="Move on nalang dadamihin ko mga kabit kong concubinage para kapag si ex nagselos sya tanga hindi si kabit.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    <div class="choice">
+                        <span class="choice-letter">b</span>
+                        <span class="choice-text">Ang magselos sa isa tanga ang hindi magselos kasi mahal ko sila. Lahat sila akin walang dedma.</span>
+                        <button class="voice-btn" data-text="Ang magselos sa isa tanga ang hindi magselos kasi mahal ko sila. Lahat sila akin walang dedma.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question">
+                    <i class="fas fa-users"></i>
+                    Kung ayaw nina ex na mangalahati at mangabit ako sa isla at hindi sya pumayag ano sagot. ~ red flag
+                </div>
+                <div class="choices">
+                    <div class="choice">
+                        <span class="choice-letter">a</span>
+                        <span class="choice-text">Hindi irereject dapat may iba nayan kahit gusto nya i-break pero ayaw ko yun tanga.</span>
+                        <button class="voice-btn" data-text="Hindi irereject dapat may iba nayan kahit gusto nya i-break pero ayaw ko yun tanga.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    <div class="choice">
+                        <span class="choice-letter">b</span>
+                        <span class="choice-text">Irereject ko yan ako makikipagbreak kung ayaw nya ako at mangabit sa isla.</span>
+                        <button class="voice-btn" data-text="Irereject ko yan ako makikipagbreak kung ayaw nya ako at mangabit sa isla.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    <div class="choice">
+                        <span class="choice-letter">b</span>
+                        <span class="choice-text">Pag hindi sya pumayag sa kasunduan ko papakawalan ko na sya kapag sira utak nya hanap nalang ako ng matinong mga babae na mangabit silang lahat sakin ang hindi mangalahati tanga pero kapag si ex hindi nakamove on gawin syang tanga hindi ko sya mahal kasi mahal ko sila walang sabit safe.</span>
+                        <button class="voice-btn" data-text="Pag hindi sya pumayag sa kasunduan ko papakawalan ko na sya kapag sira utak nya hanap nalang ako ng matinong mga babae na mangabit silang lahat sakin ang hindi mangalahati tanga pero kapag si ex hindi nakamove on gawin syang tanga hindi ko sya mahal kasi mahal ko sila walang sabit safe.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question">
+                    <i class="fas fa-heart"></i>
+                    Kung gusto mong i-risk at i-save yung friendship naming lahat mamili ka more than friends or hanggang kabit ka nalang. ~ red flag
+                </div>
+                <div class="choices">
+                    <div class="choice">
+                        <span class="choice-letter">a</span>
+                        <span class="choice-text">Wag kang magpapahuli ginawa tayong tanga.</span>
+                        <button class="voice-btn" data-text="Wag kang magpapahuli ginawa tayong tanga.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    <div class="choice">
+                        <span class="choice-letter">b</span>
+                        <span class="choice-text">Damihin na mga kabit basta single lahat akin walang away, walang selos, walang sabit.</span>
+                        <button class="voice-btn" data-text="Damihin na mga kabit basta single lahat akin walang away, walang selos, walang sabit.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    <div class="choice">
+                        <span class="choice-letter">b</span>
+                        <span class="choice-text">Kasi ang polygamy more than friends pero kapag lampas adultery na ang sugat friendship over tanga si adultery safe si concubinage.</span>
+                        <button class="voice-btn" data-text="Kasi ang polygamy more than friends pero kapag lampas adultery na ang sugat friendship over tanga si adultery safe si concubinage.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question">
+                    <i class="fas fa-heart-broken"></i>
+                    Kung iiwan at hihiwalayan mo mga exes mo kasi ayaw nila sa polygamy gagawin mo yan. ~ red flag
+                </div>
+                <div class="choices">
+                    <div class="choice">
+                        <span class="choice-letter">a</span>
+                        <span class="choice-text">Kung hindi ko sila hihiwalayan uulitin lang nila yung break hanggang sa hindi makamove on gawin nila tayong tanga ng paulit-ulit.</span>
+                        <button class="voice-btn" data-text="Kung hindi ko sila hihiwalayan uulitin lang nila yung break hanggang sa hindi makamove on gawin nila tayong tanga ng paulit-ulit.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    <div class="choice">
+                        <span class="choice-letter">b</span>
+                        <span class="choice-text">Kung hihiwalayan ko sila gamit utak wala nakong pake kung may iba na si adultery pero si polygamy walang sabit panalo.</span>
+                        <button class="voice-btn" data-text="Kung hihiwalayan ko sila gamit utak wala nakong pake kung may iba na si adultery pero si polygamy walang sabit panalo.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    <div class="choice">
+                        <span class="choice-letter">b</span>
+                        <span class="choice-text">Open relationship para kapag ninakawan tayo ni adultery sa isla gamit utak mahal ko sila puso gawin tanga si monogamy. Polygamy era na kami.</span>
+                        <button class="voice-btn" data-text="Open relationship para kapag ninakawan tayo ni adultery sa isla gamit utak mahal ko sila puso gawin tanga si monogamy. Polygamy era na kami.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question">
+                    <i class="fas fa-users"></i>
+                    Kapag lahat ng social media close relationship ayaw mo na makipagkaibigan sa mga taken na. ~ red flag
+                </div>
+                <div class="choices">
+                    <div class="choice">
+                        <span class="choice-letter">a</span>
+                        <span class="choice-text">Kung hindi ako aalis bisto inagaw ako ni ex.</span>
+                        <button class="voice-btn" data-text="Kung hindi ako aalis bisto inagaw ako ni ex.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    <div class="choice">
+                        <span class="choice-letter">b</span>
+                        <span class="choice-text">Kung may third party nayan alis para walang bisto.</span>
+                        <button class="voice-btn" data-text="Kung may third party nayan alis para walang bisto.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    <div class="choice">
+                        <span class="choice-letter">b</span>
+                        <span class="choice-text">Para kapag may bago nako focus nako sa polygamy dating app kaysa sa close na ninakawan ni adultery.</span>
+                        <button class="voice-btn" data-text="Para kapag may bago nako focus nako sa polygamy dating app kaysa sa close na ninakawan ni adultery.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="templates" class="content-section">
+            <div class="template-card">
+                <div class="template-header glow-effect" style="background-image: url('https://picsum.photos/seed/digitalartist/800/400.jpg');">
+                    <h3 class="template-title">1. Interactive Digital Artist Portfolio</h3>
+                </div>
+                <div class="template-content">
+                    <p class="template-description">Showcase your love stories through digital art with this interactive portfolio template featuring smooth animations and dynamic galleries.</p>
+                    <button class="template-btn" data-template="digital-artist">
+                        <i class="fas fa-eye"></i> View Template
+                        <button class="voice-btn" data-text="Interactive Digital Artist Portfolio. Showcase your love stories through digital art with this interactive portfolio template featuring smooth animations and dynamic galleries.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </button>
+                </div>
+            </div>
+
+            <div class="template-card">
+                <div class="template-header glow-effect" style="background-image: url('https://picsum.photos/seed/saasproduct/800/400.jpg');">
+                    <h3 class="template-title">2. SaaS Product Landing Page with Live Demo</h3>
+                </div>
+                <div class="template-content">
+                    <p class="template-description">Perfect for love advice apps with integrated demo features, testimonials, and subscription options for premium relationship coaching.</p>
+                    <button class="template-btn" data-template="saas-product">
+                        <i class="fas fa-eye"></i> View Template
+                        <button class="voice-btn" data-text="SaaS Product Landing Page with Live Demo. Perfect for love advice apps with integrated demo features, testimonials, and subscription options for premium relationship coaching.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </button>
+                </div>
+            </div>
+
+            <div class="template-card">
+                <div class="template-header glow-effect" style="background-image: url('https://picsum.photos/seed/parallaxstory/800/400.jpg');">
+                    <h3 class="template-title">3. Parallax Scrolling "Storytelling" Homepage</h3>
+                </div>
+                <div class="template-content">
+                    <p class="template-description">Tell your love journey with captivating parallax effects that bring your relationship story to life as visitors scroll.</p>
+                    <button class="template-btn" data-template="parallax-story">
+                        <i class="fas fa-eye"></i> View Template
+                        <button class="voice-btn" data-text="Parallax Scrolling Storytelling Homepage. Tell your love journey with captivating parallax effects that bring your relationship story to life as visitors scroll.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </button>
+                </div>
+            </div>
+
+            <div class="template-card">
+                <div class="template-header glow-effect" style="background-image: url('https://picsum.photos/seed/datadashboard/800/400.jpg');">
+                    <h3 class="template-title">4. Data-Driven News Dashboard</h3>
+                </div>
+                <div class="template-content">
+                    <p class="template-description">Analyze relationship trends and love statistics with this interactive dashboard featuring real-time data visualization and insights.</p>
+                    <button class="template-btn" data-template="data-dashboard">
+                        <i class="fas fa-eye"></i> View Template
+                        <button class="voice-btn" data-text="Data-Driven News Dashboard. Analyze relationship trends and love statistics with this interactive dashboard featuring real-time data visualization and insights.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </button>
+                </div>
+            </div>
+
+            <div class="template-card">
+                <div class="template-header glow-effect" style="background-image: url('https://picsum.photos/seed/3dproduct/800/400.jpg');">
+                    <h3 class="template-title">5. 3D Product Showcase</h3>
+                </div>
+                <div class="template-content">
+                    <p class="template-description">Display relationship products and gifts in stunning 3D with interactive rotation and zoom features for a unique shopping experience.</p>
+                    <button class="template-btn" data-template="3d-product">
+                        <i class="fas fa-eye"></i> View Template
+                        <button class="voice-btn" data-text="3D Product Showcase. Display relationship products and gifts in stunning 3D with interactive rotation and zoom features for a unique shopping experience.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </button>
+                </div>
+            </div>
+
+            <div class="template-card">
+                <div class="template-header glow-effect" style="background-image: url('https://picsum.photos/seed/webglparticles/800/400.jpg');">
+                    <h3 class="template-title">6. WebGL Particle System Background</h3>
+                </div>
+                <div class="template-content">
+                    <p class="template-description">Create mesmerizing particle effects that respond to user interactions, perfect for setting a romantic mood on your love advice site.</p>
+                    <button class="template-btn" data-template="webgl-particles">
+                        <i class="fas fa-eye"></i> View Template
+                        <button class="voice-btn" data-text="WebGL Particle System Background. Create mesmerizing particle effects that respond to user interactions, perfect for setting a romantic mood on your love advice site.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </button>
+                </div>
+            </div>
+
+            <div class="template-card">
+                <div class="template-header glow-effect" style="background-image: url('https://picsum.photos/seed/aichatbot/800/400.jpg');">
+                    <h3 class="template-title">7. AI-Powered Chatbot Interface</h3>
+                </div>
+                <div class="template-content">
+                    <p class="template-description">Get instant love advice with an intelligent chatbot that understands relationship problems and provides personalized solutions.</p>
+                    <button class="template-btn" data-template="ai-chatbot">
+                        <i class="fas fa-eye"></i> View Template
+                        <button class="voice-btn" data-text="AI-Powered Chatbot Interface. Get instant love advice with an intelligent chatbot that understands relationship problems and provides personalized solutions.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </button>
+                </div>
+            </div>
+
+            <div class="template-card">
+                <div class="template-header glow-effect" style="background-image: url('https://picsum.photos/seed/whiteboard/800/400.jpg');">
+                    <h3 class="template-title">8. Collaborative Online Whiteboard</h3>
+                </div>
+                <div class="template-content">
+                    <p class="template-description">Plan your future together with a shared digital whiteboard where couples can visualize goals, dreams, and relationship milestones.</p>
+                    <button class="template-btn" data-template="whiteboard">
+                        <i class="fas fa-eye"></i> View Template
+                        <button class="voice-btn" data-text="Collaborative Online Whiteboard. Plan your future together with a shared digital whiteboard where couples can visualize goals, dreams, and relationship milestones.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </button>
+                </div>
+            </div>
+
+            <div class="template-card">
+                <div class="template-header glow-effect" style="background-image: url('https://picsum.photos/seed/audiovisual/800/400.jpg');">
+                    <h3 class="template-title">9. Immersive Audio-Visual Experience</h3>
+                </div>
+                <div class="template-content">
+                    <p class="template-description">Engage multiple senses with synchronized audio and visual elements that create an emotional journey through love and relationships.</p>
+                    <button class="template-btn" data-template="audiovisual">
+                        <i class="fas fa-eye"></i> View Template
+                        <button class="voice-btn" data-text="Immersive Audio-Visual Experience. Engage multiple senses with synchronized audio and visual elements that create an emotional journey through love and relationships.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </button>
+                </div>
+            </div>
+
+            <div class="template-card">
+                <div class="template-header glow-effect" style="background-image: url('https://picsum.photos/seed/ecommerce/800/400.jpg');">
+                    <h3 class="template-title">10. E-commerce with Advanced Filtering and "Quick View"</h3>
+                </div>
+                <div class="template-content">
+                    <p class="template-description">Shop for relationship-enhancing products with advanced filtering options and quick preview features for a seamless shopping experience.</p>
+                    <button class="template-btn" data-template="ecommerce">
+                        <i class="fas fa-eye"></i> View Template
+                        <button class="voice-btn" data-text="E-commerce with Advanced Filtering and Quick View. Shop for relationship-enhancing products with advanced filtering options and quick preview features for a seamless shopping experience.">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="about" class="content-section">
+            <div class="question-card">
+                <div class="question">
+                    <i class="fas fa-info-circle"></i>
+                    About Math Problems of Love Part 2
+                </div>
+                <p style="margin-bottom: 20px;">Welcome to the interactive love advice platform based on "Math Problems of Love Part 2." This unique collection explores the complex equations of modern relationships through multiple choice scenarios that reflect real-life love dilemmas.</p>
+                <p style="margin-bottom: 20px;">Each question presents a relationship challenge with options that range from traditional to unconventional approaches. The content explores themes of moving on, open relationships, dealing with exes, and navigating the complexities of modern love.</p>
+                <p style="margin-bottom: 20px;">This interactive platform features AI voice narration for all content, allowing you to listen to each question and answer option. The visual effects and responsive design create an engaging experience as you explore these relationship scenarios.</p>
+                <p style="margin-bottom: 20px;">The 10 homepage templates showcase different approaches to presenting relationship advice online, from artistic portfolios to data-driven dashboards, all with integrated voice features for accessibility.</p>
+                <button class="template-btn" onclick="window.location.reload()">
+                    <i class="fas fa-redo"></i> Start Over
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <div class="floating-action" id="floatingBtn">
+        <i class="fas fa-microphone"></i>
+    </div>
+
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span>Text is being spoken</span>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Hide loader when page is fully loaded
+            setTimeout(() => {
+                document.getElementById('loader').classList.add('hidden');
+            }, 1000);
+
+            // Navigation functionality
+            const navBtns = document.querySelectorAll('.nav-btn');
+            const sections = document.querySelectorAll('.content-section');
+
+            navBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const targetSection = this.getAttribute('data-section');
+                    
+                    // Update active nav button
+                    navBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show target section
+                    sections.forEach(section => {
+                        section.classList.remove('active');
+                        if (section.id === targetSection) {
+                            section.classList.add('active');
+                        }
+                    });
+                });
+            });
+
+            // Voice synthesis functionality
+            const synth = window.speechSynthesis;
+            const notification = document.getElementById('notification');
+            let currentUtterance = null;
+
+            function speakText(text) {
+                // Cancel any ongoing speech
+                if (synth.speaking) {
+                    synth.cancel();
+                }
+
+                // Create new utterance
+                currentUtterance = new SpeechSynthesisUtterance(text);
+                currentUtterance.lang = 'tl-PH'; // Tagalog language
+                currentUtterance.rate = 0.9;
+                currentUtterance.pitch = 1;
+                currentUtterance.volume = 0.9;
+
+                // Show notification
+                notification.classList.add('show');
+                
+                // Handle speech events
+                currentUtterance.onend = function() {
+                    notification.classList.remove('show');
+                    document.querySelectorAll('.voice-btn').forEach(btn => {
+                        btn.classList.remove('speaking');
+                    });
+                };
+
+                // Find the button that triggered this speech
+                const voiceBtns = document.querySelectorAll('.voice-btn');
+                voiceBtns.forEach(btn => {
+                    if (btn.getAttribute('data-text') === text) {
+                        btn.classList.add('speaking');
+                    }
+                });
+
+                // Speak the text
+                synth.speak(currentUtterance);
+            }
+
+            // Add click event to all voice buttons
+            document.querySelectorAll('.voice-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const text = this.getAttribute('data-text');
+                    speakText(text);
+                });
+            });
+
+            // Floating action button for continuous reading
+            const floatingBtn = document.getElementById('floatingBtn');
+            let isReadingAll = false;
+            let currentTextIndex = 0;
+            let allTexts = [];
+
+            floatingBtn.addEventListener('click', function() {
+                if (!isReadingAll) {
+                    // Collect all text elements
+                    allTexts = [];
+                    document.querySelectorAll('.question, .choice-text, .template-description').forEach(el => {
+                        if (el.classList.contains('question')) {
+                            const icon = el.querySelector('i').className;
+                            const text = el.textContent.replace(icon, '').trim();
+                            allTexts.push(text);
+                        } else if (el.classList.contains('choice-text') || el.classList.contains('template-description')) {
+                            allTexts.push(el.textContent.trim());
+                        }
+                    });
+
+                    // Start reading from the beginning
+                    currentTextIndex = 0;
+                    isReadingAll = true;
+                    this.innerHTML = '<i class="fas fa-stop"></i>';
+                    readNextText();
+                } else {
+                    // Stop reading
+                    synth.cancel();
+                    isReadingAll = false;
+                    this.innerHTML = '<i class="fas fa-microphone"></i>';
+                    notification.classList.remove('show');
+                }
+            });
+
+            function readNextText() {
+                if (currentTextIndex < allTexts.length && isReadingAll) {
+                    const text = allTexts[currentTextIndex];
+                    currentUtterance = new SpeechSynthesisUtterance(text);
+                    currentUtterance.lang = 'tl-PH';
+                    currentUtterance.rate = 0.9;
+                    currentUtterance.pitch = 1;
+                    currentUtterance.volume = 0.9;
+                    
+                    currentUtterance.onend = function() {
+                        currentTextIndex++;
+                        setTimeout(readNextText, 500);
+                    };
+                    
+                    synth.speak(currentUtterance);
+                    currentTextIndex++;
+                } else {
+                    // Finished reading all texts
+                    isReadingAll = false;
+                    floatingBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+                    notification.classList.remove('show');
+                }
+            }
+
+            // Template preview functionality
+            document.querySelectorAll('.template-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    if (!e.target.classList.contains('voice-btn')) {
+                        const template = this.getAttribute('data-template');
+                        showNotification(`Opening ${template} preview...`);
+                        // In a real application, this would navigate to the template preview
+                        // For this demo, we'll just show a notification
+                    }
+                });
+            });
+
+            function showNotification(message) {
+                notification.innerHTML = `<i class="fas fa-info-circle"></i><span>${message}</span>`;
+                notification.classList.add('show');
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 3000);
+            }
+
+            // Add glow effect to images on hover
+            document.querySelectorAll('.glow-effect').forEach(img => {
+                img.addEventListener('mouseenter', function() {
+                    this.style.filter = 'brightness(1.2) saturate(1.5)';
+                });
+                
+                img.addEventListener('mouseleave', function() {
+                    this.style.filter = 'brightness(1) saturate(1)';
+                });
+            });
+
+            // Add click animation to choice cards
+            document.querySelectorAll('.choice').forEach(choice => {
+                choice.addEventListener('click', function(e) {
+                    if (!e.target.classList.contains('voice-btn')) {
+                        // Remove active class from all choices in this question
+                        const parent = this.closest('.choices');
+                        parent.querySelectorAll('.choice').forEach(c => {
+                            c.style.background = '#f8f8f8';
+                        });
+                        
+                        // Add active class to clicked choice
+                        this.style.background = 'rgba(233, 30, 99, 0.1)';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
